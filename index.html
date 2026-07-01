@@ -1,0 +1,428 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="theme-color" content="#f7f6f2" />
+  <title>Top 3 Focus App</title>
+  <link href="https://api.fontshare.com/v2/css?f[]=satoshi@400,500,700&f[]=boska@500,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --text-xs: clamp(0.75rem, 0.7rem + 0.25vw, 0.875rem);
+      --text-sm: clamp(0.875rem, 0.8rem + 0.35vw, 1rem);
+      --text-base: clamp(1rem, 0.95rem + 0.25vw, 1.125rem);
+      --text-lg: clamp(1.125rem, 1rem + 0.75vw, 1.5rem);
+      --text-xl: clamp(1.5rem, 1.2rem + 1.25vw, 2.25rem);
+      --space-1: 0.25rem; --space-2: 0.5rem; --space-3: 0.75rem; --space-4: 1rem;
+      --space-5: 1.25rem; --space-6: 1.5rem; --space-8: 2rem; --space-10: 2.5rem;
+      --space-12: 3rem; --radius-sm: 0.375rem; --radius-md: 0.5rem; --radius-lg: 0.75rem;
+      --radius-xl: 1rem; --radius-full: 9999px; --transition: 180ms cubic-bezier(0.16, 1, 0.3, 1);
+      --color-bg: #f7f6f2; --color-surface: #f9f8f5; --color-surface-2: #fbfbf9; --color-surface-offset: #edeae5;
+      --color-border: #d4d1ca; --color-divider: #dcd9d5; --color-text: #28251d; --color-text-muted: #7a7974;
+      --color-text-faint: #bab9b4; --color-text-inverse: #f9f8f4; --color-primary: #01696f; --color-primary-hover: #0c4e54;
+      --color-warning: #964219; --color-success: #437a22; --shadow-sm: 0 1px 2px rgba(0,0,0,0.06); --shadow-md: 0 8px 24px rgba(0,0,0,0.08);
+      --font-body: 'Satoshi', Inter, sans-serif; --font-display: 'Boska', Georgia, serif;
+    }
+    [data-theme="dark"] {
+      --color-bg: #171614; --color-surface: #1c1b19; --color-surface-2: #201f1d; --color-surface-offset: #22211f;
+      --color-border: #393836; --color-divider: #262523; --color-text: #cdccca; --color-text-muted: #979694;
+      --color-text-faint: #6a6967; --color-text-inverse: #171614; --color-primary: #4f98a3; --color-primary-hover: #227f8b;
+      --color-warning: #bb653b; --color-success: #6daa45; --shadow-sm: 0 1px 2px rgba(0,0,0,0.2); --shadow-md: 0 12px 32px rgba(0,0,0,0.34);
+    }
+    *,*::before,*::after{box-sizing:border-box}
+    html{-webkit-text-size-adjust:none;text-size-adjust:none;scroll-behavior:smooth}
+    body{margin:0;min-height:100dvh;font-family:var(--font-body);font-size:var(--text-base);line-height:1.5;background:var(--color-bg);color:var(--color-text)}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{cursor:pointer;border:none}
+    input,select,textarea{border:none;background:none}
+    .app{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + 6rem)}
+    .skip-link{position:absolute;left:-9999px}.skip-link:focus{left:var(--space-4);top:var(--space-4);z-index:999;background:var(--color-primary);color:var(--color-text-inverse);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md)}
+    .header{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-6)}
+    .eyebrow{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.12em;color:var(--color-text-muted);margin-bottom:var(--space-2)}
+    h1{font-family:var(--font-display);font-size:var(--text-xl);line-height:1.05;margin:0 0 var(--space-2)}
+    .subtitle{color:var(--color-text-muted);max-width:44ch}
+    .header-actions{display:flex;gap:var(--space-2);align-items:center}
+    .icon-btn,.pill-btn,.preset-btn,.action-btn,.folder-chip,.top3-btn{transition:all var(--transition)}
+    .icon-btn{width:44px;height:44px;border-radius:var(--radius-full);background:var(--color-surface);border:1px solid var(--color-border);display:grid;place-items:center;box-shadow:var(--shadow-sm)}
+    .section{background:var(--color-surface);border:1px solid rgba(40,37,29,0.10);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow-sm);margin-bottom:var(--space-4)}
+    [data-theme="dark"] .section,.icon-btn,.composer input,.composer select,.composer textarea,.task-card,.timer-shell,.folder-chip{border-color:rgba(255,255,255,0.10)}
+    .section-title{display:flex;justify-content:space-between;align-items:center;gap:var(--space-3);margin-bottom:var(--space-4)}
+    .section-title h2{margin:0;font-size:var(--text-lg);line-height:1.15}
+    .muted{color:var(--color-text-muted);font-size:var(--text-sm)}
+    .composer{display:grid;gap:var(--space-3)}
+    .composer-grid{display:grid;grid-template-columns:1fr 150px 120px;gap:var(--space-3)}
+    .composer input,.composer select,.composer textarea,.task-search{width:100%;padding:0.9rem 1rem;background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-lg);outline:none}
+    .composer textarea{min-height:92px;resize:vertical}
+    .composer input:focus,.composer select:focus,.composer textarea:focus,.task-search:focus{box-shadow:0 0 0 3px rgba(1,105,111,0.18);border-color:var(--color-primary)}
+    .composer-actions{display:flex;gap:var(--space-3);flex-wrap:wrap}
+    .pill-btn,.action-btn{padding:0.85rem 1.1rem;border-radius:var(--radius-full);background:var(--color-primary);color:var(--color-text-inverse);font-weight:700}
+    .ghost{background:transparent;color:var(--color-text);border:1px solid var(--color-border)}
+    .folders{display:flex;gap:var(--space-2);overflow:auto;padding-bottom:var(--space-1);scrollbar-width:none}
+    .folders::-webkit-scrollbar{display:none}
+    .folder-chip{white-space:nowrap;padding:0.65rem 0.9rem;border-radius:var(--radius-full);background:var(--color-surface-2);border:1px solid var(--color-border);color:var(--color-text-muted)}
+    .folder-chip.active{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
+    .top3-grid,.tasks{display:grid;gap:var(--space-3)}
+    .task-tools{display:grid;grid-template-columns:1fr auto;gap:var(--space-3);margin-bottom:var(--space-3)}
+    .task-card{background:var(--color-surface-2);border:1px solid var(--color-border);border-radius:var(--radius-lg);padding:var(--space-4);display:grid;gap:var(--space-3)}
+    .task-top{display:flex;justify-content:space-between;gap:var(--space-3);align-items:flex-start}
+    .task-title-row{display:flex;gap:var(--space-3);align-items:flex-start}
+    .check{width:24px;height:24px;border-radius:50%;border:2px solid var(--color-border);background:transparent;display:grid;place-items:center;flex:0 0 auto;margin-top:2px}
+    .done .check{background:var(--color-success);border-color:var(--color-success);color:#fff}
+    .task-card h3{margin:0;font-size:1.05rem;line-height:1.25}
+    .task-meta,.task-note{color:var(--color-text-muted);font-size:var(--text-sm)}
+    .task-note{max-width:60ch}
+    .task-actions{display:flex;gap:var(--space-2);flex-wrap:wrap}
+    .top3-btn,.preset-btn{padding:0.6rem 0.85rem;border-radius:var(--radius-full);background:transparent;border:1px solid var(--color-border);color:var(--color-text)}
+    .top3-btn.active{background:var(--color-warning);color:#fff;border-color:var(--color-warning)}
+    .empty{padding:var(--space-6);text-align:center;color:var(--color-text-muted);background:var(--color-surface-2);border:1px dashed var(--color-border);border-radius:var(--radius-lg)}
+    .timer-shell{position:sticky;bottom:calc(env(safe-area-inset-bottom) + var(--space-2));background:color-mix(in srgb, var(--color-surface) 88%, transparent);backdrop-filter:blur(14px);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow-md)}
+    .timer-header{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)}
+    .timer-task{font-size:var(--text-sm);color:var(--color-text-muted)}
+    .timer-display{font-size:clamp(2rem,1.3rem + 4vw,3.6rem);font-weight:700;line-height:1;text-align:center;margin:var(--space-3) 0 var(--space-4);font-variant-numeric:tabular-nums}
+    .timer-presets,.timer-actions{display:flex;gap:var(--space-2);flex-wrap:wrap;justify-content:center}
+    .preset-btn.active{background:var(--color-primary);color:var(--color-text-inverse);border-color:var(--color-primary)}
+    .action-btn.secondary{background:var(--color-surface-2);color:var(--color-text);border:1px solid var(--color-border)}
+    .badge{display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.7rem;border-radius:var(--radius-full);background:rgba(1,105,111,0.1);color:var(--color-primary);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
+    .footer-note{font-size:var(--text-xs);color:var(--color-text-muted);text-align:center;margin-top:var(--space-3)}
+    @media (max-width: 720px){.composer-grid,.task-tools,.header{grid-template-columns:1fr;display:grid}.header-actions{justify-content:flex-start}.task-top{grid-template-columns:1fr;display:grid}.app{padding-inline:var(--space-3)}}
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <div class="app">
+    <header class="header">
+      <div>
+        <div class="eyebrow" id="todayLabel"></div>
+        <h1>Top 3 Focus</h1>
+        <p class="subtitle">Capture everything, choose your top three, then focus with a simple timer.</p>
+      </div>
+      <div class="header-actions">
+        <button class="icon-btn" id="notifyBtn" aria-label="Notification setup" title="Notification setup">🔔</button>
+        <button class="icon-btn" id="themeBtn" aria-label="Switch theme" title="Switch theme">🌙</button>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h2>Add task</h2>
+            <p class="muted">Create unlimited tasks and organize them into folders.</p>
+          </div>
+          <span class="badge">Core version</span>
+        </div>
+        <form class="composer" id="taskForm">
+          <div class="composer-grid">
+            <input id="taskTitle" type="text" placeholder="Task title" aria-label="Task title" required maxlength="100" />
+            <select id="taskFolder" aria-label="Task folder"></select>
+            <input id="taskReminder" type="time" aria-label="Reminder time" />
+          </div>
+          <textarea id="taskNote" placeholder="Optional note" aria-label="Task note" maxlength="240"></textarea>
+          <div class="composer-actions">
+            <button type="submit" class="pill-btn">Add task</button>
+            <button type="button" class="pill-btn ghost" id="addFolderBtn">Add folder</button>
+          </div>
+        </form>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h2>Folders</h2>
+            <p class="muted">Filter your list by category.</p>
+          </div>
+        </div>
+        <div class="folders" id="folderFilters"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h2>Top 3 today</h2>
+            <p class="muted">Pin up to three tasks for the day.</p>
+          </div>
+          <span class="muted" id="top3Count"></span>
+        </div>
+        <div class="top3-grid" id="top3List"></div>
+      </section>
+
+      <section class="section">
+        <div class="section-title">
+          <div>
+            <h2>All tasks</h2>
+            <p class="muted">Search, complete, or send a task into focus mode.</p>
+          </div>
+          <span class="muted" id="taskCount"></span>
+        </div>
+        <div class="task-tools">
+          <input class="task-search" id="searchInput" type="search" placeholder="Search tasks or notes" aria-label="Search tasks" />
+          <button class="pill-btn ghost" id="clearDoneBtn">Clear completed</button>
+        </div>
+        <div class="tasks" id="taskList"></div>
+      </section>
+
+      <section class="timer-shell" aria-label="Pomodoro timer">
+        <div class="timer-header">
+          <div>
+            <strong>Pomodoro timer</strong>
+            <div class="timer-task" id="timerTask">No task selected</div>
+          </div>
+          <span class="badge" id="timerStatus">Ready</span>
+        </div>
+        <div class="timer-presets" id="presetButtons">
+          <button class="preset-btn active" data-minutes="5">5 min</button>
+          <button class="preset-btn" data-minutes="15">15 min</button>
+          <button class="preset-btn" data-minutes="30">30 min</button>
+          <button class="preset-btn" data-minutes="45">45 min</button>
+        </div>
+        <div class="timer-display" id="timerDisplay">05:00</div>
+        <div class="timer-actions">
+          <button class="action-btn" id="startPauseBtn">Start</button>
+          <button class="action-btn secondary" id="resetBtn">Reset</button>
+        </div>
+        <p class="footer-note">Tip: tap "Focus" on any task to attach the timer to it.</p>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const state = {
+      folders: ['Work', 'Personal', 'Home', 'Errands'],
+      activeFolder: 'All',
+      search: '',
+      tasks: [],
+      timer: { preset: 5, totalSeconds: 300, remainingSeconds: 300, running: false, intervalId: null, taskId: null }
+    };
+
+    const els = {
+      todayLabel: document.getElementById('todayLabel'), themeBtn: document.getElementById('themeBtn'), notifyBtn: document.getElementById('notifyBtn'),
+      taskForm: document.getElementById('taskForm'), taskTitle: document.getElementById('taskTitle'), taskFolder: document.getElementById('taskFolder'),
+      taskReminder: document.getElementById('taskReminder'), taskNote: document.getElementById('taskNote'), addFolderBtn: document.getElementById('addFolderBtn'),
+      folderFilters: document.getElementById('folderFilters'), top3List: document.getElementById('top3List'), top3Count: document.getElementById('top3Count'),
+      taskCount: document.getElementById('taskCount'), taskList: document.getElementById('taskList'), searchInput: document.getElementById('searchInput'),
+      clearDoneBtn: document.getElementById('clearDoneBtn'), timerTask: document.getElementById('timerTask'), timerStatus: document.getElementById('timerStatus'),
+      timerDisplay: document.getElementById('timerDisplay'), startPauseBtn: document.getElementById('startPauseBtn'), resetBtn: document.getElementById('resetBtn'), presetButtons: document.getElementById('presetButtons')
+    };
+
+    function formatDate() {
+      const now = new Date();
+      return now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    }
+
+    function uid() { return Math.random().toString(36).slice(2, 10); }
+
+    function escapeHtml(str) {
+      return str.replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+    }
+
+    function renderFolderOptions() {
+      els.taskFolder.innerHTML = state.folders.map(folder => `<option value="${escapeHtml(folder)}">${escapeHtml(folder)}</option>`).join('');
+    }
+
+    function renderFolderFilters() {
+      const folders = ['All', ...state.folders];
+      els.folderFilters.innerHTML = folders.map(folder => `
+        <button class="folder-chip ${state.activeFolder === folder ? 'active' : ''}" data-folder="${escapeHtml(folder)}">${escapeHtml(folder)}</button>
+      `).join('');
+      els.folderFilters.querySelectorAll('[data-folder]').forEach(btn => btn.addEventListener('click', () => {
+        state.activeFolder = btn.dataset.folder;
+        render();
+      }));
+    }
+
+    function filteredTasks() {
+      return state.tasks.filter(task => {
+        const folderOk = state.activeFolder === 'All' || task.folder === state.activeFolder;
+        const search = state.search.trim().toLowerCase();
+        const searchOk = !search || task.title.toLowerCase().includes(search) || task.note.toLowerCase().includes(search);
+        return folderOk && searchOk;
+      }).sort((a, b) => a.done - b.done || b.createdAt - a.createdAt);
+    }
+
+    function top3Tasks() {
+      return state.tasks.filter(task => task.top3).slice(0, 3);
+    }
+
+    function taskCard(task, inTop = false) {
+      return `
+        <article class="task-card ${task.done ? 'done' : ''}">
+          <div class="task-top">
+            <div class="task-title-row">
+              <button class="check" data-action="toggle-done" data-id="${task.id}" aria-label="Mark ${escapeHtml(task.title)} complete">${task.done ? '✓' : ''}</button>
+              <div>
+                <h3>${escapeHtml(task.title)}</h3>
+                <div class="task-meta">${escapeHtml(task.folder)}${task.reminder ? ` · Reminder ${escapeHtml(task.reminder)}` : ''}${task.top3 ? ' · Top 3' : ''}</div>
+              </div>
+            </div>
+            ${inTop ? '<span class="badge">Priority</span>' : ''}
+          </div>
+          ${task.note ? `<div class="task-note">${escapeHtml(task.note)}</div>` : ''}
+          <div class="task-actions">
+            <button class="top3-btn ${task.top3 ? 'active' : ''}" data-action="toggle-top3" data-id="${task.id}">${task.top3 ? 'Pinned' : 'Pin to Top 3'}</button>
+            <button class="top3-btn" data-action="focus" data-id="${task.id}">Focus</button>
+            <button class="top3-btn" data-action="delete" data-id="${task.id}">Delete</button>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderTop3() {
+      const items = top3Tasks();
+      els.top3Count.textContent = `${items.length}/3 selected`;
+      els.top3List.innerHTML = items.length ? items.map(task => taskCard(task, true)).join('') : '<div class="empty">No tasks pinned yet. Pick up to three tasks that matter today.</div>';
+    }
+
+    function renderTasks() {
+      const items = filteredTasks();
+      els.taskCount.textContent = `${items.length} task${items.length === 1 ? '' : 's'}`;
+      els.taskList.innerHTML = items.length ? items.map(task => taskCard(task)).join('') : '<div class="empty">No tasks match this filter. Add one above or change folders.</div>';
+    }
+
+    function attachTaskActions() {
+      document.querySelectorAll('[data-action]').forEach(btn => btn.addEventListener('click', () => {
+        const id = btn.dataset.id;
+        const task = state.tasks.find(t => t.id === id);
+        if (!task) return;
+        const action = btn.dataset.action;
+        if (action === 'toggle-done') task.done = !task.done;
+        if (action === 'toggle-top3') {
+          const currentTop3 = top3Tasks();
+          if (!task.top3 && currentTop3.length >= 3) { alert('You can only pin three tasks at a time.'); return; }
+          task.top3 = !task.top3;
+        }
+        if (action === 'delete') {
+          state.tasks = state.tasks.filter(t => t.id !== id);
+          if (state.timer.taskId === id) clearTimerTask();
+        }
+        if (action === 'focus') setTimerTask(id);
+        render();
+      }));
+    }
+
+    function renderTimer() {
+      const mins = String(Math.floor(state.timer.remainingSeconds / 60)).padStart(2, '0');
+      const secs = String(state.timer.remainingSeconds % 60).padStart(2, '0');
+      els.timerDisplay.textContent = `${mins}:${secs}`;
+      const task = state.tasks.find(t => t.id === state.timer.taskId);
+      els.timerTask.textContent = task ? task.title : 'No task selected';
+      els.timerStatus.textContent = state.timer.running ? 'Running' : 'Ready';
+      els.startPauseBtn.textContent = state.timer.running ? 'Pause' : 'Start';
+      els.presetButtons.querySelectorAll('[data-minutes]').forEach(btn => btn.classList.toggle('active', Number(btn.dataset.minutes) === state.timer.preset));
+    }
+
+    function clearTimerTask() { state.timer.taskId = null; }
+    function setTimerTask(id) { state.timer.taskId = id; renderTimer(); }
+    function setPreset(minutes) {
+      state.timer.preset = minutes;
+      state.timer.totalSeconds = minutes * 60;
+      state.timer.remainingSeconds = minutes * 60;
+      stopTimer();
+      renderTimer();
+    }
+    function stopTimer() {
+      if (state.timer.intervalId) clearInterval(state.timer.intervalId);
+      state.timer.intervalId = null;
+      state.timer.running = false;
+    }
+    function finishTimer() {
+      stopTimer();
+      state.timer.remainingSeconds = 0;
+      renderTimer();
+      if ('Notification' in window && Notification.permission === 'granted') {
+        new Notification('Focus session complete', { body: 'Nice work — take a short break or start another round.' });
+      } else {
+        alert('Focus session complete. Nice work.');
+      }
+    }
+    function startTimer() {
+      if (state.timer.running) return;
+      state.timer.running = true;
+      state.timer.intervalId = setInterval(() => {
+        state.timer.remainingSeconds -= 1;
+        if (state.timer.remainingSeconds <= 0) finishTimer();
+        renderTimer();
+      }, 1000);
+      renderTimer();
+    }
+    function resetTimer() {
+      stopTimer();
+      state.timer.remainingSeconds = state.timer.totalSeconds;
+      renderTimer();
+    }
+
+    function render() {
+      renderFolderOptions();
+      renderFolderFilters();
+      renderTop3();
+      renderTasks();
+      attachTaskActions();
+      renderTimer();
+    }
+
+    els.todayLabel.textContent = formatDate();
+    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+    document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
+    els.themeBtn.textContent = prefersDark ? '☀️' : '🌙';
+
+    els.themeBtn.addEventListener('click', () => {
+      const current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
+      const next = current === 'dark' ? 'light' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      els.themeBtn.textContent = next === 'dark' ? '☀️' : '🌙';
+    });
+
+    els.notifyBtn.addEventListener('click', async () => {
+      if (!('Notification' in window)) { alert('Notifications are not supported in this browser.'); return; }
+      const result = await Notification.requestPermission();
+      if (result === 'granted') alert('Notifications enabled for timer alerts.');
+      else alert('Notification permission not granted yet.');
+    });
+
+    els.taskForm.addEventListener('submit', e => {
+      e.preventDefault();
+      const title = els.taskTitle.value.trim();
+      if (!title) return;
+      state.tasks.unshift({
+        id: uid(),
+        title,
+        note: els.taskNote.value.trim(),
+        folder: els.taskFolder.value,
+        reminder: els.taskReminder.value,
+        top3: false,
+        done: false,
+        createdAt: Date.now()
+      });
+      els.taskForm.reset();
+      renderFolderOptions();
+      render();
+      els.taskTitle.focus();
+    });
+
+    els.addFolderBtn.addEventListener('click', () => {
+      const name = prompt('New folder name');
+      if (!name) return;
+      const clean = name.trim();
+      if (!clean) return;
+      if (state.folders.some(folder => folder.toLowerCase() === clean.toLowerCase())) { alert('That folder already exists.'); return; }
+      state.folders.push(clean);
+      render();
+      els.taskFolder.value = clean;
+    });
+
+    els.searchInput.addEventListener('input', e => { state.search = e.target.value; renderTasks(); attachTaskActions(); });
+
+    els.clearDoneBtn.addEventListener('click', () => {
+      state.tasks = state.tasks.filter(task => !task.done);
+      render();
+    });
+
+    els.presetButtons.querySelectorAll('[data-minutes]').forEach(btn => btn.addEventListener('click', () => setPreset(Number(btn.dataset.minutes))));
+    els.startPauseBtn.addEventListener('click', () => state.timer.running ? stopTimer() || renderTimer() : startTimer());
+    els.resetBtn.addEventListener('click', resetTimer);
+
+    render();
+  </script>
+</body>
+</html>
