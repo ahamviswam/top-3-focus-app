@@ -37,7 +37,7 @@
     button,input,select,textarea{font:inherit;color:inherit}
     button{cursor:pointer;border:none}
     input,select,textarea{border:none;background:none}
-    .app{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + 6rem)}
+    .app{max-width:860px;margin:0 auto;padding:calc(env(safe-area-inset-top) + var(--space-4)) var(--space-4) calc(env(safe-area-inset-bottom) + var(--space-8))}
     .skip-link{position:absolute;left:-9999px}.skip-link:focus{left:var(--space-4);top:var(--space-4);z-index:999;background:var(--color-primary);color:var(--color-text-inverse);padding:var(--space-3) var(--space-4);border-radius:var(--radius-md)}
     .header{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-3);margin-bottom:var(--space-6)}
     .eyebrow{font-size:var(--text-xs);text-transform:uppercase;letter-spacing:.12em;color:var(--color-text-muted);margin-bottom:var(--space-2)}
@@ -77,7 +77,20 @@
     .top3-btn,.preset-btn{padding:0.6rem 0.85rem;border-radius:var(--radius-full);background:transparent;border:1px solid var(--color-border);color:var(--color-text)}
     .top3-btn.active{background:var(--color-warning);color:#fff;border-color:var(--color-warning)}
     .empty{padding:var(--space-6);text-align:center;color:var(--color-text-muted);background:var(--color-surface-2);border:1px dashed var(--color-border);border-radius:var(--radius-lg)}
-    .timer-shell{position:sticky;bottom:calc(env(safe-area-inset-bottom) + var(--space-2));background:color-mix(in srgb, var(--color-surface) 88%, transparent);backdrop-filter:blur(14px);border:1px solid var(--color-border);border-radius:var(--radius-xl);padding:var(--space-4);box-shadow:var(--shadow-md)}
+
+    /* ── Timer: normal flow (no sticky), just a plain section ── */
+    .timer-shell{
+      background:var(--color-surface);
+      border:1px solid rgba(40,37,29,0.10);
+      border-radius:var(--radius-xl);
+      padding:var(--space-4);
+      box-shadow:var(--shadow-sm);
+      margin-bottom:var(--space-4);
+      position:relative; /* normal flow */
+      z-index:auto;
+    }
+    [data-theme="dark"] .timer-shell{border-color:rgba(255,255,255,0.10)}
+
     .timer-header{display:flex;justify-content:space-between;gap:var(--space-3);align-items:center;margin-bottom:var(--space-3)}
     .timer-task{font-size:var(--text-sm);color:var(--color-text-muted)}
     .timer-display{font-size:clamp(2rem,1.3rem + 4vw,3.6rem);font-weight:700;line-height:1;text-align:center;margin:var(--space-3) 0 var(--space-4);font-variant-numeric:tabular-nums}
@@ -86,6 +99,7 @@
     .action-btn.secondary{background:var(--color-surface-2);color:var(--color-text);border:1px solid var(--color-border)}
     .badge{display:inline-flex;align-items:center;gap:0.4rem;padding:0.4rem 0.7rem;border-radius:var(--radius-full);background:rgba(1,105,111,0.1);color:var(--color-primary);font-size:var(--text-xs);font-weight:700;text-transform:uppercase;letter-spacing:.08em}
     .footer-note{font-size:var(--text-xs);color:var(--color-text-muted);text-align:center;margin-top:var(--space-3)}
+    .save-indicator{font-size:var(--text-xs);color:var(--color-success);text-align:right;margin-bottom:var(--space-2);min-height:1.2em;transition:opacity 0.5s}
     @media (max-width: 720px){.composer-grid,.task-tools,.header{grid-template-columns:1fr;display:grid}.header-actions{justify-content:flex-start}.task-top{grid-template-columns:1fr;display:grid}.app{padding-inline:var(--space-3)}}
   </style>
 </head>
@@ -163,6 +177,7 @@
         <div class="tasks" id="taskList"></div>
       </section>
 
+      <!-- Timer is now a normal scrollable section, not sticky -->
       <section class="timer-shell" aria-label="Pomodoro timer">
         <div class="timer-header">
           <div>
@@ -184,15 +199,53 @@
         </div>
         <p class="footer-note">Tip: tap "Focus" on any task to attach the timer to it.</p>
       </section>
+
+      <div class="save-indicator" id="saveIndicator"></div>
     </main>
   </div>
 
   <script>
+    // ── Persistence helpers ──────────────────────────────────────────
+    const STORAGE_KEY = 'zipfocus_state_v1';
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return null;
+        return JSON.parse(raw);
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          folders: state.folders,
+          tasks: state.tasks,
+          activeFolder: state.activeFolder
+        }));
+        showSaveIndicator();
+      } catch (e) {
+        // storage unavailable — silent fail
+      }
+    }
+
+    function showSaveIndicator() {
+      const el = document.getElementById('saveIndicator');
+      el.textContent = '✓ Saved';
+      el.style.opacity = '1';
+      clearTimeout(el._t);
+      el._t = setTimeout(() => { el.style.opacity = '0'; }, 1800);
+    }
+
+    // ── State ────────────────────────────────────────────────────────
+    const saved = loadState();
     const state = {
-      folders: ['Work', 'Personal', 'Home', 'Errands'],
-      activeFolder: 'All',
+      folders: saved?.folders ?? ['Work', 'Personal', 'Home', 'Errands'],
+      activeFolder: saved?.activeFolder ?? 'All',
       search: '',
-      tasks: [],
+      tasks: saved?.tasks ?? [],
       timer: { preset: 5, totalSeconds: 300, remainingSeconds: 300, running: false, intervalId: null, taskId: null }
     };
 
@@ -228,6 +281,7 @@
       `).join('');
       els.folderFilters.querySelectorAll('[data-folder]').forEach(btn => btn.addEventListener('click', () => {
         state.activeFolder = btn.dataset.folder;
+        saveState();
         render();
       }));
     }
@@ -296,7 +350,11 @@
           state.tasks = state.tasks.filter(t => t.id !== id);
           if (state.timer.taskId === id) clearTimerTask();
         }
-        if (action === 'focus') setTimerTask(id);
+        if (action === 'focus') {
+          setTimerTask(id);
+          document.querySelector('.timer-shell').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+        saveState();
         render();
       }));
     }
@@ -361,6 +419,7 @@
       renderTimer();
     }
 
+    // ── Init ────────────────────────────────────────────────────────
     els.todayLabel.textContent = formatDate();
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     document.documentElement.setAttribute('data-theme', prefersDark ? 'dark' : 'light');
@@ -396,6 +455,7 @@
       });
       els.taskForm.reset();
       renderFolderOptions();
+      saveState();
       render();
       els.taskTitle.focus();
     });
@@ -407,6 +467,7 @@
       if (!clean) return;
       if (state.folders.some(folder => folder.toLowerCase() === clean.toLowerCase())) { alert('That folder already exists.'); return; }
       state.folders.push(clean);
+      saveState();
       render();
       els.taskFolder.value = clean;
     });
@@ -415,6 +476,7 @@
 
     els.clearDoneBtn.addEventListener('click', () => {
       state.tasks = state.tasks.filter(task => !task.done);
+      saveState();
       render();
     });
 
